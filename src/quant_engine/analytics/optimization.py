@@ -51,12 +51,12 @@ def min_variance_weights(
     bounds = [(0.0, max_weight)] * n
     constraints = [{"type": "eq", "fun": lambda w: float(w.sum() - 1.0)}]
 
-    def negative_variance(w: np.ndarray) -> float:
+    def portfolio_variance(w: np.ndarray) -> float:
         return float(w @ sigma @ w)
 
     x0 = _equal_weights(n)
     result = minimize(
-        negative_variance,
+        portfolio_variance,
         x0,
         method="SLSQP",
         bounds=bounds,

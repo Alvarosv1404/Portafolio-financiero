@@ -151,8 +151,8 @@ def _sector_rows(weights: pd.Series, asset_returns: pd.Series) -> list[dict[str,
         {
             "sector": row["sector"],
             "short": SECTOR_SHORT.get(row["sector"], row["sector"]),
-            "weight": round(_safe_float(row["weight"]) * 100, 1),
-            "return": round(_safe_float(row["return"]) * 100, 1),
+            "weight": round(_safe_float(row["weight"]) * 100, 2),
+            "return": round(_safe_float(row["return"]) * 100, 2),
             "color": SECTOR_COLORS.get(row["sector"], "#94a3b8"),
         }
         for _, row in grouped.iterrows()
@@ -194,7 +194,7 @@ def _profile_summary(
     cov = covariance.loc[tickers, tickers].to_numpy(dtype=float)
     vol = float(np.sqrt(max(vector @ cov @ vector, 0.0)))
     return {
-        "weights": {ticker: round(float(weight) * 100, 1) for ticker, weight in zip(tickers, vector)},
+        "weights": {ticker: round(float(weight) * 100, 2) for ticker, weight in zip(tickers, vector)},
         "expectedReturn": round(ret, 4),
         "volatility": round(vol, 4),
         "sharpe": round((ret - risk_free) / vol, 2) if vol > 0 else 0.0,
@@ -222,10 +222,10 @@ def _asset_rows(
                 "sector": SECTORS.get(ticker, "Otros"),
                 "price": round(price, 2),
                 "change": round(change * 100, 2),
-                "weight": round(weight * 100, 1),
+                "weight": round(weight * 100, 2),
                 "signal": _signal(weight, momentum),
-                "forecast": f"{momentum * 100:+.1f}%",
-                "annualReturn": round(_safe_float(annual_returns.get(ticker, 0.0)) * 100, 1),
+                "forecast": f"{momentum * 100:+.2f}%",
+                "annualReturn": round(_safe_float(annual_returns.get(ticker, 0.0)) * 100, 2),
             }
         )
     return sorted(rows, key=lambda row: row["weight"], reverse=True)
@@ -239,7 +239,7 @@ def _allocation_rows(sectors: list[dict[str, Any]]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "name": "Otros",
-                "weight": round(sum(row["weight"] for row in rest), 1),
+                "weight": round(sum(row["weight"] for row in rest), 2),
                 "color": "#94a3b8",
             }
         )
@@ -255,7 +255,7 @@ def _provider_rows(coverage: float, download_ms: float, universe_size: int) -> l
             "role": "Histórico masivo",
             "status": "connected",
             "latency": f"{download_ms / 1000:.1f} s",
-            "coverage": f"{coverage * 100:.1f}%",
+            "coverage": f"{coverage * 100:.2f}%",
             "limit": "Sin límite oficial",
             "note": f"{universe_size} activos descargados",
         },
@@ -311,7 +311,7 @@ def _provider_comparison(coverage: float, missing_days: int, download_ms: float)
     return [
         {
             "provider": "yfinance",
-            "coverage": f"{coverage * 100:.1f}%",
+            "coverage": f"{coverage * 100:.2f}%",
             "missingDays": str(missing_days),
             "diff": "—",
             "latency": f"{download_ms / 1000:.1f} s",
@@ -347,8 +347,8 @@ def _provider_comparison(coverage: float, missing_days: int, download_ms: float)
 def _frontier_rows(frontier: list[dict[str, float]], optimal: dict[str, float]) -> list[dict[str, Any]]:
     by_risk: dict[float, dict[str, Any]] = {}
     for row in frontier:
-        risk = round(row["risk"] * 100, 1)
-        candidate = {"risk": risk, "return": round(row["return"] * 100, 1), "label": None}
+        risk = round(row["risk"] * 100, 2)
+        candidate = {"risk": risk, "return": round(row["return"] * 100, 2), "label": None}
         current = by_risk.get(risk)
         if current is None or candidate["return"] > current["return"]:
             by_risk[risk] = candidate
@@ -360,8 +360,8 @@ def _frontier_rows(frontier: list[dict[str, float]], optimal: dict[str, float]) 
     rows[0]["label"] = "Conservador"
     rows[-1]["label"] = "Máximo retorno"
     optimal_row = {
-        "risk": round(optimal["risk"] * 100, 1),
-        "return": round(optimal["return"] * 100, 1),
+        "risk": round(optimal["risk"] * 100, 2),
+        "return": round(optimal["return"] * 100, 2),
         "label": "Óptimo",
     }
     if all(abs(row["risk"] - optimal_row["risk"]) > 0.15 for row in rows):
@@ -566,9 +566,9 @@ def build_dashboard(
     asset_risk_return = [
         {
             "ticker": ticker,
-            "risk": round(_safe_float(asset_volatility.get(ticker, 0.0)) * 100, 1),
-            "return": round(_safe_float(asset_annual_returns.get(ticker, 0.0)) * 100, 1),
-            "weight": round(_safe_float(top10_weights.get(ticker, 0.0)) * 100, 1),
+            "risk": round(_safe_float(asset_volatility.get(ticker, 0.0)) * 100, 2),
+            "return": round(_safe_float(asset_annual_returns.get(ticker, 0.0)) * 100, 2),
+            "weight": round(_safe_float(top10_weights.get(ticker, 0.0)) * 100, 2),
         }
         for ticker in top10
     ]
@@ -672,10 +672,10 @@ def build_dashboard(
                 "sector": SECTORS.get(ticker, "Otros"),
                 "price": round(price, 2),
                 "change": round(change * 100, 2),
-                "weight": round(weight * 100, 1),
+                "weight": round(weight * 100, 2),
                 "signal": signal_data["signal"],
-                "forecast": f"{mom_21 * 100:+.1f}%",
-                "annualReturn": round(annual_ret * 100, 1) if annual_ret else 0.0,
+                "forecast": f"{mom_21 * 100:+.2f}%",
+                "annualReturn": round(annual_ret * 100, 2) if annual_ret else 0.0,
                 "mu_sharpe": signal_data["mu_sharpe"],
                 "mu_score": signal_data["mu_score"],
                 "momentum_21d": round(mom_21 * 100, 2),
@@ -804,9 +804,9 @@ def build_dashboard(
         ],
         "garch": {
             "portfolioVolatility": {
-                "final": round(_safe_float(vol_path_result["final_vol"]) * 100, 4),
+                "final": round(_safe_float(vol_path_result["final_vol"]) * 100, 2),
                 "path": [
-                    round(_safe_float(value) * 100, 4) for value in vol_path_values[-120:]
+                    round(_safe_float(value) * 100, 2) for value in vol_path_values[-120:]
                 ],
             },
             "perAsset": garch_per_asset,

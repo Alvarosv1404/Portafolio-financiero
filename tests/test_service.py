@@ -42,8 +42,40 @@ def test_build_dashboard_with_injected_prices(monkeypatch, synthetic_market, tmp
     assert payload["allocation"]
     assert payload["optimization"]["positions"] >= 1
     assert "in-sample" in " ".join(payload["meta"]["warnings"])
+    assert all(
+        row["weight"] == round(row["weight"], 2)
+        and row["annualReturn"] == round(row["annualReturn"], 2)
+        for row in payload["assets"]
+    )
+    assert all(
+        weight == round(weight, 2)
+        for profile in payload["meta"]["profiles"].values()
+        for weight in profile["weights"].values()
+    )
 
 
 def test_dashboard_rejects_empty_universe() -> None:
     with pytest.raises(ValueError):
         service.build_dashboard(tickers=[], refresh=True)
+
+
+def test_profile_metrics_use_weighted_covariance() -> None:
+    expected_returns = pd.Series({"A": 0.10, "B": 0.20})
+    covariance = pd.DataFrame(
+        [[0.04, 0.01], [0.01, 0.09]],
+        index=expected_returns.index,
+        columns=expected_returns.index,
+    )
+    weights = pd.Series({"A": 0.25, "B": 0.75})
+
+    summary = service._profile_summary(weights, expected_returns, covariance, risk_free=0.02)
+
+    expected_return = 0.25 * 0.10 + 0.75 * 0.20
+    expected_volatility = np.sqrt(
+        0.25**2 * 0.04 + 2 * 0.25 * 0.75 * 0.01 + 0.75**2 * 0.09
+    )
+    assert summary["expectedReturn"] == pytest.approx(expected_return)
+    assert summary["volatility"] == pytest.approx(expected_volatility, abs=0.00005)
+    assert summary["sharpe"] == pytest.approx(
+        (expected_return - 0.02) / expected_volatility, abs=0.01
+    )

@@ -100,7 +100,7 @@ function Overview() {
   const isLive = meta.isLive && status !== 'loading'
   const bannerTone = isLive ? 'success' : status === 'loading' ? 'info' : 'warning'
   const bannerTitle = isLive
-    ? 'Motor calculando con datos reales'
+    ? 'Motor cuantitativo calculando con datos reales'
     : status === 'loading'
       ? 'Descargando precios y calculando la cartera…'
       : 'Modo demo: el motor no respondió'
@@ -492,8 +492,12 @@ function Shell() {
           {view === 'backtest' && <BacktestView />}
         </div>
         <footer className="app-footer">
-          <span>Quant Engine · {isLive ? 'Datos reales vía yfinance' : 'Demo visual'}</span>
-          <span>Actualizado: {updated} · No constituye asesoría financiera</span>
+          <span>Motor cuantitativo · {isLive ? 'Datos reales vía yfinance' : 'Demo visual'}</span>
+          <span>Actualizado: {updated}</span>
+          <p className="app-disclaimer">
+            Resultados con fines educativos y de investigación; no constituyen recomendación de
+            inversión. Rendimientos pasados no garantizan resultados futuros.
+          </p>
         </footer>
       </main>
     </div>

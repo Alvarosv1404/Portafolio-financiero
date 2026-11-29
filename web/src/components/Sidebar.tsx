@@ -61,7 +61,7 @@ export function Sidebar({ active, onChange, isLive }: SidebarProps) {
           <Activity size={22} strokeWidth={2.2} />
         </div>
         <div>
-          <strong>Quant Engine</strong>
+          <strong>Motor cuantitativo</strong>
           <span>Portfolio Lab</span>
         </div>
       </div>
@@ -90,7 +90,7 @@ export function Sidebar({ active, onChange, isLive }: SidebarProps) {
       <div className="sidebar-card">
         <div className="sidebar-card-head">
           <span className={`status-dot ${isLive ? '' : 'offline'}`} />
-          Motor Python
+          Motor cuantitativo
         </div>
         <strong>v0.1.0 · {isLive ? 'En vivo' : 'Demo'}</strong>
         <p>

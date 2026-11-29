@@ -210,7 +210,19 @@ La API no se expone aparte: Vite proxya `/api` hacia `127.0.0.1:8000`. Mantén e
 9. Las señales combinan μ/σ a 21 días, momentum y el veredicto ARIMA; son consejos, no órdenes.
 10. La auditoría revisa gaps contra el calendario real de SPY, nulos, precios inválidos, outliers y movimientos extremos.
 
-> Limitación actual: la performance es **in-sample**, porque los pesos se estiman con el mismo periodo que se evalúa. El siguiente paso es un backtest walk-forward. Los datos son educativos y no constituyen asesoría financiera.
+### Limitaciones metodológicas
+
+El backtest walk-forward estima los pesos con una ventana histórica anterior a cada
+periodo de inversión; aun así, no elimina todos los sesgos de los datos. El universo
+de acciones usa la composición actual del S&P 500, no la membresía histórica de cada
+fecha. Esto introduce **sesgo de supervivencia**: las empresas que quebraron o salieron
+del índice quedan fuera y el rendimiento histórico puede verse sobreestimado.
+
+Para mitigarlo, usa constituyentes históricos punto en el tiempo (incluyendo empresas
+deslistadas), precios ajustados por dividendos y eventos corporativos, y rebalancea el
+universo solo con la información disponible en cada fecha.
+
+> Resultados con fines educativos y de investigación; no constituyen recomendación de inversión. Rendimientos pasados no garantizan resultados futuros.
 
 ## Tests
 
@@ -242,4 +254,6 @@ Cubren configuración, ingesta, estadística, optimización, auditoría, ARIMA y
 
 ## Aviso
 
-Este proyecto usa datos públicos y tiene fines educativos/de investigación. No constituye asesoría financiera. yfinance no es una fuente oficial ni tiene garantía de disponibilidad.
+Resultados con fines educativos y de investigación; no constituyen recomendación de inversión. Rendimientos pasados no garantizan resultados futuros.
+
+yfinance es una fuente pública no oficial y no tiene garantía de disponibilidad.

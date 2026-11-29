@@ -109,10 +109,11 @@ export function AuditPanel() {
         <div>
           <strong>¿Por qué importa el sesgo de supervivencia?</strong>
           <p>
-            El universo usa empresas que hoy cotizan. Un backtest con esa lista elimina a las empresas
-            que quebraron o salieron del índice, por lo que el rendimiento pasado puede verse mejor de
-            lo que realmente fue. La solución es usar constituyentes históricos (point-in-time) o
-            documentar la limitación en los reportes.
+            El universo usa la composición actual del S&amp;P 500, no sus componentes históricos.
+            Un backtest con esa lista excluye a las empresas que quebraron o salieron del índice,
+            por lo que el rendimiento pasado puede verse mejor de lo que realmente fue. Para
+            mitigarlo, se necesitan constituyentes históricos punto en el tiempo, incluyendo
+            empresas deslistadas.
           </p>
         </div>
       </section>

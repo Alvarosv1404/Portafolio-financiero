@@ -171,6 +171,46 @@ function Overview() {
           trend="down"
         />
         <KpiCard
+          label="VaR histórico 95%"
+          value={`${(metrics.valueAtRisk95Historical * 100).toFixed(2)}%`}
+          icon={ShieldAlert}
+          tone="rose"
+          deltaLabel="pérdida diaria estimada"
+          trend="down"
+        />
+        <KpiCard
+          label="VaR paramétrico 95%"
+          value={`${(metrics.valueAtRisk95Parametric * 100).toFixed(2)}%`}
+          icon={Gauge}
+          tone="amber"
+          deltaLabel="supone retornos normales"
+          trend="down"
+        />
+        <KpiCard
+          label="CVaR 95% (ES)"
+          value={`${(metrics.conditionalValueAtRisk95 * 100).toFixed(2)}%`}
+          icon={Activity}
+          tone="violet"
+          deltaLabel="pérdida media de cola"
+          trend="down"
+        />
+        <KpiCard
+          label="Sortino"
+          value={metrics.sortino.toFixed(2)}
+          icon={TrendingUp}
+          tone="blue"
+          deltaLabel="retorno por riesgo bajista"
+          trend="flat"
+        />
+        <KpiCard
+          label="Calmar"
+          value={metrics.calmar.toFixed(2)}
+          icon={TrendingUp}
+          tone="teal"
+          deltaLabel="retorno sobre drawdown"
+          trend="flat"
+        />
+        <KpiCard
           label="Universo"
           value={String(metrics.universeSize)}
           icon={Layers}

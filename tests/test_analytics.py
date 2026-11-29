@@ -8,13 +8,18 @@ from quant_engine.analytics import (
     annualized_covariance,
     annualized_mean,
     annualized_return,
+    calmar_ratio,
+    conditional_value_at_risk,
     cumulative_index,
     efficient_frontier,
     forecast_portfolio,
     max_drawdown,
     max_sharpe_weights,
     sharpe_ratio,
+    sortino_ratio,
     to_log_returns,
+    value_at_risk_historical,
+    value_at_risk_parametric,
     year_to_date_return,
 )
 
@@ -75,6 +80,34 @@ def test_portfolio_metrics_are_consistent() -> None:
     assert max_drawdown(index) <= 0
     assert isinstance(year_to_date_return(index), float)
     assert sharpe_ratio(0.1, 0.2, 0.04) == pytest.approx(0.3)
+
+
+def test_portfolio_risk_metrics_match_hand_calculations() -> None:
+    returns = pd.Series([-0.10, *([0.01] * 19)])
+    annual_index = cumulative_index(pd.Series([0.10, 0.0, -0.10]))
+
+    assert value_at_risk_historical(returns) == pytest.approx(0.10)
+    assert conditional_value_at_risk(returns) == pytest.approx(0.10)
+
+    normal_returns = pd.Series([-0.02, 0.0, 0.02])
+    expected_parametric_var = 1.6448536269514722 * normal_returns.std(ddof=1)
+    assert value_at_risk_parametric(normal_returns) == pytest.approx(
+        expected_parametric_var
+    )
+
+    sortino_returns = pd.Series([0.01, 0.0, -0.005])
+    downside = np.sqrt((0.005**2 / 3) * 252)
+    assert sortino_ratio(sortino_returns) == pytest.approx(
+        (sortino_returns.mean() * 252) / downside
+    )
+    expected_calmar = annualized_return(annual_index) / abs(max_drawdown(annual_index))
+    assert calmar_ratio(annual_index) == pytest.approx(expected_calmar)
+
+
+@pytest.mark.parametrize("confidence", [0.0, 1.0, -0.1, 1.1])
+def test_value_at_risk_rejects_invalid_confidence(confidence: float) -> None:
+    with pytest.raises(ValueError):
+        value_at_risk_historical(pd.Series([0.01, -0.01]), confidence=confidence)
 
 
 def test_forecast_returns_monthly_rows() -> None:

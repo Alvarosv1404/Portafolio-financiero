@@ -32,6 +32,14 @@ def test_build_dashboard_with_injected_prices(monkeypatch, synthetic_market, tmp
     assert payload["meta"]["universeSize"] == 4
     assert payload["metrics"]["universeSize"] == 4
     assert payload["metrics"]["portfolioValue"] > 0
+    assert payload["metrics"]["valueAtRisk95Historical"] >= 0
+    assert payload["metrics"]["valueAtRisk95Parametric"] >= 0
+    assert (
+        payload["metrics"]["conditionalValueAtRisk95"]
+        >= payload["metrics"]["valueAtRisk95Historical"]
+    )
+    assert isinstance(payload["metrics"]["sortino"], float)
+    assert isinstance(payload["metrics"]["calmar"], float)
     assert payload["performance"]
     assert abs(sum(row["weight"] for row in payload["assets"]) - 100) < 0.6
     assert payload["auditChecks"]

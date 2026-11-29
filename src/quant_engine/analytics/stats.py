@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from statistics import NormalDist
+
 import numpy as np
 import pandas as pd
 
@@ -73,6 +75,71 @@ def max_drawdown(index: pd.Series) -> float:
     return float(drawdown.min())
 
 
+def _clean_risk_returns(returns: pd.Series) -> pd.Series:
+    """Limpia retornos no finitos y exige al menos una observación."""
+    clean = returns.astype(float).replace([np.inf, -np.inf], np.nan).dropna()
+    if clean.empty:
+        raise ValueError("Se necesita al menos un retorno finito para medir riesgo.")
+    return clean
+
+
+def _validate_confidence(confidence: float) -> None:
+    """Valida que el nivel de confianza sea una probabilidad estricta."""
+    if not 0 < confidence < 1:
+        raise ValueError("confidence debe estar entre 0 y 1.")
+
+
+def value_at_risk_historical(returns: pd.Series, confidence: float = 0.95) -> float:
+    """Calcula el VaR histórico como pérdida positiva al nivel indicado."""
+    _validate_confidence(confidence)
+    clean = _clean_risk_returns(returns)
+    tail_probability = round(1 - confidence, 12)
+    quantile = float(np.quantile(clean, tail_probability, method="inverted_cdf"))
+    return -quantile
+
+
+def value_at_risk_parametric(returns: pd.Series, confidence: float = 0.95) -> float:
+    """Calcula el VaR paramétrico suponiendo retornos normales."""
+    _validate_confidence(confidence)
+    clean = _clean_risk_returns(returns)
+    z_score = NormalDist().inv_cdf(confidence)
+    return float(z_score * clean.std(ddof=1) - clean.mean())
+
+
+def conditional_value_at_risk(returns: pd.Series, confidence: float = 0.95) -> float:
+    """Calcula el CVaR histórico como pérdida media en la cola adversa."""
+    _validate_confidence(confidence)
+    clean = _clean_risk_returns(returns)
+    tail_probability = round(1 - confidence, 12)
+    cutoff = float(np.quantile(clean, tail_probability, method="inverted_cdf"))
+    return float(-clean[clean <= cutoff].mean())
+
+
+def sortino_ratio(
+    returns: pd.Series,
+    risk_free: float = 0.0,
+    periods: int = TRADING_DAYS,
+) -> float:
+    """Calcula el ratio Sortino anualizado usando la serie del portafolio."""
+    clean = _clean_risk_returns(returns)
+    if periods <= 0:
+        raise ValueError("periods debe ser mayor que cero.")
+    daily_target = risk_free / periods
+    downside = np.minimum(clean - daily_target, 0.0)
+    downside_deviation = float(np.sqrt(np.mean(downside**2) * periods))
+    if downside_deviation <= 0:
+        return 0.0
+    return float((clean.mean() * periods - risk_free) / downside_deviation)
+
+
+def calmar_ratio(index: pd.Series, periods: int = TRADING_DAYS) -> float:
+    """Calcula Calmar como retorno anualizado dividido por el drawdown máximo."""
+    drawdown = abs(max_drawdown(index))
+    if drawdown <= 0:
+        return 0.0
+    return annualized_return(index, periods=periods) / drawdown
+
+
 def year_to_date_return(index: pd.Series) -> float:
     """Retorno desde el último cierre del año anterior."""
     if len(index) < 2:
@@ -108,10 +175,15 @@ __all__ = [
     "annualized_mean",
     "annualized_return",
     "annualized_volatility",
+    "calmar_ratio",
+    "conditional_value_at_risk",
     "cumulative_index",
     "max_drawdown",
     "monthly_labels",
     "sharpe_ratio",
+    "sortino_ratio",
     "to_log_returns",
+    "value_at_risk_historical",
+    "value_at_risk_parametric",
     "year_to_date_return",
 ]

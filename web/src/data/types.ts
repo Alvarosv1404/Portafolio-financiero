@@ -197,6 +197,11 @@ export interface DashboardMetrics {
   volatility: number
   sharpe: number
   maxDrawdown: number
+  valueAtRisk95Historical: number
+  valueAtRisk95Parametric: number
+  conditionalValueAtRisk95: number
+  sortino: number
+  calmar: number
   universeSize: number
   sectorsCount: number
   benchmarkReturn: number

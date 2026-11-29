@@ -1,8 +1,13 @@
-# Motor de Auditoría y Optimización de Portafolios
+# Portafolio financiero · Motor cuantitativo
 
-Herramienta cuantitativa en Python para el filtrado, auditoría y evaluación automática de activos financieros mediante series de tiempo (ARIMA) y algoritmos de selección de portafolios eficientes (Markowitz), usando datos públicos.
+![Tests](https://github.com/Alvarosv1404/Portafolio-financiero/actions/workflows/tests.yml/badge.svg)
 
-> Proyecto en construcción. El objetivo es tener una base reproducible, testeable y con una capa de datos desacoplada de los proveedores.
+Motor cuantitativo de portafolios con API FastAPI en Python y dashboard React + TypeScript.
+Integra datos públicos, auditoría de calidad, optimización Markowitz, métricas de riesgo,
+proyecciones bootstrap y backtests walk-forward reproducibles.
+
+<!-- Guarda una captura actualizada del dashboard en docs/img/dashboard.png. -->
+![Captura del dashboard](docs/img/dashboard.png)
 
 ## Estado actual
 
@@ -23,16 +28,20 @@ Herramienta cuantitativa en Python para el filtrado, auditoría y evaluación au
 - [x] Señales de compra/venta combinando μ/σ, momentum y ARIMA.
 - [x] API FastAPI y dashboard web conectado.
 - [x] Dashboard accesible por Tailscale.
+- [x] VaR histórico/paramétrico, CVaR, Sortino y Calmar del portafolio.
+- [x] Backtest walk-forward contra SPY y pesos iguales, con costos de transacción.
+- [x] Escenarios Monte Carlo por bootstrap de retornos históricos.
 - [ ] Comparación automática entre proveedores alternativos.
-- [ ] Backtest walk-forward (out-of-sample real).
 - [x] Proveedor Excel/CSV para precios manuales por fecha y ticker.
 - [ ] Autenticación si se expone fuera de la red privada.
+- [x] CI con pytest para cada push y pull request.
 
 ## Requisitos
 
 - Python 3.11 o superior.
 - Node.js 20 o superior (para el dashboard web).
-- Git.- Windows, macOS o Linux.
+- Git.
+- Windows, macOS o Linux.
 
 ## Instalación
 
@@ -88,6 +97,17 @@ Variables disponibles:
 
 ## Estructura
 
+```mermaid
+flowchart LR
+    A[yfinance / Excel-CSV] --> B[Ingestion DataProvider]
+    B --> C[Auditoría y limpieza]
+    C --> D[Analytics: Markowitz, riesgo, escenarios]
+    D --> E[Backtest walk-forward]
+    D --> F[API FastAPI]
+    E --> F
+    F --> G[Dashboard React + TypeScript]
+```
+
 ```text
 .
 ├── config/
@@ -105,6 +125,8 @@ Variables disponibles:
 │   │   ├── stats.py          # retornos, volatilidad, drawdown
 │   │   ├── optimization.py   # máximo Sharpe, mínima varianza y frontera
 │   │   ├── portfolio.py      # perfiles, Top 10 e inversión
+│   │   ├── backtest.py       # evaluación walk-forward out-of-sample
+│   │   ├── scenarios.py      # bootstrap Monte Carlo
 │   │   ├── diagnostics.py    # ADF/KPSS, Ljung-Box, Jarque-Bera, ARCH-LM
 │   │   ├── volatility.py     # GARCH(1,1) de cartera y activos
 │   │   ├── signals.py        # señales de compra/venta
@@ -117,6 +139,8 @@ Variables disponibles:
 │       └── excel_csv_provider.py # cierres manuales Excel/CSV
 ├── tests/
 ├── web/                      # dashboard React + Vite
+├── .github/workflows/tests.yml
+├── docs/img/                 # captura de pantalla del dashboard
 ├── pyproject.toml
 └── requirements.txt
 ```
@@ -162,6 +186,7 @@ Endpoints:
 | `GET /api/health` | Estado del servicio |
 | `GET /api/universe` | Universo por defecto y benchmark |
 | `GET /api/dashboard` | Dashboard completo calculado con datos reales |
+| `GET /api/backtest` | Perfiles walk-forward frente a SPY y pesos iguales |
 
 Parámetros de `/api/dashboard`:
 
@@ -174,17 +199,27 @@ Parámetros de `/api/dashboard`:
 
 Si yfinance falla, la API devuelve la última copia guardada en `data/cache/dashboard.json` y marca `meta.stale = true`.
 
+El backtest se solicita bajo demanda y admite `tickers`, `start`, `end`, `window`
+(252 días por defecto), `rebalance_months` (1 por defecto), `transaction_cost`
+(0.001 por defecto), `max_weight` y `risk_free`. La rotación informa el volumen total
+negociado respecto al capital inicial; el costo se aplica al volumen negociado en
+cada rebalanceo.
+
 ## Dashboard web
 
 Terminal 2:
 
 ```powershell
 cd web
-npm install
+npm ci
 npm run dev
 ```
 
-Abre `http://localhost:5173` (si el puerto está ocupado, Vite usa el siguiente y lo muestra en consola). Vistas incluidas: Resumen, Datos, Auditoría, ARIMA, Markowitz, Carteras, Top 10, Inversión, Señales y GARCH. La web consume `/api/dashboard` a través del proxy de Vite y refresca cada 5 minutos.
+Abre `http://localhost:5173` (si el puerto está ocupado, Vite usa el siguiente y lo muestra en consola). Vistas incluidas: Resumen, Datos, Auditoría, ARIMA, Markowitz, Carteras, Backtest, Top 10, Inversión, Señales y GARCH. La web consume `/api/dashboard` a través del proxy de Vite y solicita el backtest al abrir esa vista.
+
+El resumen incluye el abanico Monte Carlo de percentiles 5/50/95 y probabilidad de
+pérdida al horizonte anual. La vista Backtest grafica las curvas acumuladas y compara
+retorno anualizado, volatilidad, Sharpe, máximo drawdown y rotación.
 
 | Vista | Qué muestra |
 |---|---|
@@ -192,6 +227,7 @@ Abre `http://localhost:5173` (si el puerto está ocupado, Vite usa el siguiente 
 | Top 10 | Score compuesto y la cartera reoptimizada con esos 10 activos |
 | Inversión | Acciones enteras comprables, efectivo residual y valor a 1/3/6 meses |
 | Señales | Avisos por activo combinando μ/σ, momentum y veredicto ARIMA |
+| Backtest | Curvas walk-forward de cinco perfiles, SPY y pesos iguales; tabla comparativa |
 | ARIMA | Pronóstico del portafolio y diagnóstico individual por activo |
 | GARCH | Volatilidad condicional de la cartera Top 10 y de cada activo |
 
@@ -213,7 +249,7 @@ La API no se expone aparte: Vite proxya `/api` hacia `127.0.0.1:8000`. Mantén e
 
 ### Qué se calcula de verdad
 
-1. yfinance descarga cierres ajustados de 20 activos + SPY (3 años).
+1. yfinance descarga cierres ajustados de 20 activos + SPY (3 años para el dashboard; 5 para el backtest).
 2. Se limpian precios, se calculan retornos logarítmicos y la covarianza anualizada con contracción.
 3. Markowitz maximiza el Sharpe (suma 1, sin cortos, tope por activo) y genera la frontera eficiente.
 4. Sobre esa misma frontera se construyen 5 perfiles: mínima varianza, volatilidad intermedia, máximo Sharpe, máximo retorno y la unión de los cuatro.
@@ -223,6 +259,25 @@ La API no se expone aparte: Vite proxya `/api` hacia `127.0.0.1:8000`. Mantén e
 8. GARCH(1,1) estima la volatilidad condicional anualizada del activo y de la cartera (retornos `R × w`).
 9. Las señales combinan μ/σ a 21 días, momentum y el veredicto ARIMA; son consejos, no órdenes.
 10. La auditoría revisa gaps contra el calendario real de SPY, nulos, precios inválidos, outliers y movimientos extremos.
+11. El backtest estima pesos con 252 observaciones previas, rebalancea mensualmente por defecto y aplica 0.1% de costo sobre el volumen negociado.
+12. Los escenarios Monte Carlo remuestrean con reemplazo los retornos históricos del portafolio (2,000 simulaciones, horizonte de 252 días).
+
+### Resultado de referencia del backtest
+
+Ejecución con yfinance sobre los 20 activos predeterminados y SPY; periodo evaluado
+del 2022-11-29 al 2026-11-27, ventana de 252 días, rebalanceo mensual y costo de 0.1% por monto
+negociado. Los resultados se calculan netos de esos costos y pueden cambiar al
+actualizarse los datos del proveedor.
+
+| Estrategia | Retorno anualizado | Volatilidad | Sharpe | Máx. drawdown | Rotación acumulada |
+|---|---:|---:|---:|---:|---:|
+| Bajo riesgo | 13.39% | 11.10% | 0.85 | -11.89% | 865.34% |
+| Moderado | 19.58% | 14.05% | 1.11 | -17.96% | 2,370.98% |
+| Ideal | 27.44% | 16.80% | 1.40 | -18.76% | 3,143.00% |
+| Riesgoso | 36.22% | 26.13% | 1.23 | -30.29% | 4,153.84% |
+| Total | 24.31% | 15.38% | 1.32 | -19.25% | 2,115.27% |
+| S&P 500 (SPY) | 16.70% | 15.52% | 0.82 | -18.92% | 100.00% |
+| Pesos iguales | 29.50% | 15.39% | 1.66 | -18.04% | 658.64% |
 
 ### Limitaciones metodológicas
 
@@ -241,10 +296,12 @@ universo solo con la información disponible en cada fecha.
 ## Tests
 
 ```powershell
-pytest
+python -m pytest
 ```
 
-Cubren configuración, ingesta, estadística, optimización, auditoría, ARIMA y el payload del servicio con precios sintéticos (sin depender de la red).
+Cubren configuración, ingesta Excel/CSV, estadística, optimización, riesgo, escenarios,
+backtest (incluyendo una prueba contra look-ahead), auditoría, ARIMA, API y servicio con
+precios sintéticos (sin depender de la red).
 
 ## Proveedores de datos
 
@@ -256,7 +313,7 @@ Cubren configuración, ingesta, estadística, optimización, auditoría, ARIMA y
 | Tiingo | Validación EOD | Plan gratuito limitado |
 | Alpha Vantage | Pruebas puntuales | 25 requests/día |
 | Marketstack | EOD secundario | Plan gratuito muy limitado |
-| Excel/CSV | Perú y derivados | Requiere validación manual |
+| Excel/CSV | Cierres manuales, útil para Perú | Depende de la fuente y el ajuste de precios |
 
 ## Seguridad
 

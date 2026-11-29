@@ -25,7 +25,7 @@ Herramienta cuantitativa en Python para el filtrado, auditoría y evaluación au
 - [x] Dashboard accesible por Tailscale.
 - [ ] Comparación automática entre proveedores alternativos.
 - [ ] Backtest walk-forward (out-of-sample real).
-- [ ] Proveedor Excel/CSV para datos manuales (Perú y derivados).
+- [x] Proveedor Excel/CSV para precios manuales por fecha y ticker.
 - [ ] Autenticación si se expone fuera de la red privada.
 
 ## Requisitos
@@ -113,7 +113,8 @@ Variables disponibles:
 │   ├── api/app.py            # API FastAPI
 │   └── ingestion/
 │       ├── base_provider.py  # contrato DataProvider
-│       └── dt_yfinance.py    # adaptador yfinance
+│       ├── dt_yfinance.py    # utilidades yfinance
+│       └── excel_csv_provider.py # cierres manuales Excel/CSV
 ├── tests/
 ├── web/                      # dashboard React + Vite
 ├── pyproject.toml
@@ -130,6 +131,19 @@ from quant_engine.ingestion.dt_yfinance import cargar_universo, cierre_sect_yf
 universo = cargar_universo("config/SP500_yfinance.xlsx")
 finanzas = cierre_sect_yf(universo, "Financials", "2023-02-01", "2023-09-01")
 finanzas.head()
+```
+
+### Datos manuales desde Excel o CSV
+
+El proveedor acepta tablas largas (`date,ticker,close`) o la plantilla
+`date,ticker,field,value` (filtra `field=close`/`cierre`), además de tablas anchas
+con una columna por ticker:
+
+```python
+from quant_engine.ingestion import ExcelCSVProvider
+
+provider = ExcelCSVProvider("tests/data/manual_prices.csv")
+cierres = provider.llamar_precios(["ALICORC1"], "2025-01-02", "2025-01-31")
 ```
 
 ## API del motor

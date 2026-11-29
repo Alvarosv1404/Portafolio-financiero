@@ -1,0 +1,5 @@
+date,ticker,field,value,currency,source
+2025-01-02,ALICORC1,close,6.85,PEN,manual
+2025-01-03,ALICORC1,close,6.90,PEN,manual
+2025-01-02,AAPL,close,185.64,USD,manual
+2025-01-03,AAPL,close,186.20,USD,manual

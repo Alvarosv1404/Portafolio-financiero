@@ -1,16 +1,13 @@
 from abc import ABC, abstractmethod
+
 import pandas as pd
 
+
 class DataProvider(ABC):
-    """
-    Clase base abstracta para cualquier proveedor de datos de mercado,
-    Definir el contrato que todo proveedor concreto (YFinanceProvider,
-    TwelveDataProvider, etc.) debe cumplir.
-    """
+    """Contrato común para proveedores de precios históricos de mercado."""
 
     @abstractmethod
-    def llamar_precios(self, tickets:list, start:str, end:str) -> pd.DataFrame:
-        """
-        Debe dar un Dataframe con los precios históricos
-        de los tickets indicados, entre start y end.
-        """
+    def llamar_precios(
+        self, tickets: list[str], start: str, end: str
+    ) -> pd.DataFrame:
+        """Devuelve cierres en una matriz por fecha (índice) y ticker (columna)."""

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Banknote, Calculator } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import { StatusBadge } from './StatusBadge'
 
 const money = new Intl.NumberFormat('en-US', {

@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Gauge, SlidersHorizontal, Sparkles, Target } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 
 export function OptimizationPanel() {
   const { data } = useDashboard()

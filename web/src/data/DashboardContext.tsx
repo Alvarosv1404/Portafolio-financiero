@@ -1,33 +1,15 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
+import { DashboardContext } from './dashboard-context'
+import type { BacktestStatus, DataStatus } from './dashboard-context'
 import { mockDashboard } from './mockDashboard'
 import type { BacktestResult, DashboardData } from './types'
-
-type DataStatus = 'loading' | 'live' | 'offline'
-type BacktestStatus = 'idle' | 'loading' | 'ready' | 'error'
-
-interface DashboardContextValue {
-  data: DashboardData
-  status: DataStatus
-  error: string | null
-  refreshing: boolean
-  lastFetched: Date | null
-  refresh: () => void
-  backtest: BacktestResult | null
-  backtestStatus: BacktestStatus
-  backtestError: string | null
-  loadBacktest: (force?: boolean) => void
-}
-
-const DashboardContext = createContext<DashboardContextValue | null>(null)
 
 const API_URL = import.meta.env.VITE_API_URL ?? '/api/dashboard'
 const BACKTEST_API_URL = API_URL.replace(/\/api\/dashboard\/?$/, '/api/backtest')
@@ -82,10 +64,14 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    let active = true
     mounted.current = true
-    void load(false)
+    void Promise.resolve().then(() => {
+      if (active) void load(false)
+    })
     const interval = window.setInterval(() => void load(false), AUTO_REFRESH_MS)
     return () => {
+      active = false
       mounted.current = false
       window.clearInterval(interval)
     }
@@ -157,12 +143,4 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   )
 
   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>
-}
-
-export function useDashboard() {
-  const context = useContext(DashboardContext)
-  if (!context) {
-    throw new Error('useDashboard debe usarse dentro de DashboardProvider.')
-  }
-  return context
 }

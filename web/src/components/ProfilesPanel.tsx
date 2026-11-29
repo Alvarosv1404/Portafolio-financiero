@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Shield, Sparkles, Target, TrendingUp, Layers } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import type { ProfileName } from '../data/types'
 import { StatusBadge } from './StatusBadge'
 

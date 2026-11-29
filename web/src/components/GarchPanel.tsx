@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Activity, Gauge, Layers, Radio } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import { StatusBadge } from './StatusBadge'
 
 const chartStyle = {

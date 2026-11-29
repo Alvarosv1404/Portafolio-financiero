@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Radio, ShieldAlert, Sparkles } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import type { Signal } from '../data/types'
 import { StatusBadge } from './StatusBadge'
 

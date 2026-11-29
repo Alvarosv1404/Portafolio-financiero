@@ -7,7 +7,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import type { ProviderStatus } from '../data/types'
 import { StatusBadge } from './StatusBadge'
 

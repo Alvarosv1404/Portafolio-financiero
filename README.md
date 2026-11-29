@@ -31,6 +31,7 @@ proyecciones bootstrap y backtests walk-forward reproducibles.
 - [x] VaR histórico/paramétrico, CVaR, Sortino y Calmar del portafolio.
 - [x] Backtest walk-forward contra SPY y pesos iguales, con costos de transacción.
 - [x] Escenarios Monte Carlo por bootstrap de retornos históricos.
+- [ ] Usar la composición histórica del S&P 500 para eliminar el sesgo de supervivencia.
 - [ ] Comparación automática entre proveedores alternativos.
 - [x] Proveedor Excel/CSV para precios manuales por fecha y ticker.
 - [ ] Autenticación si se expone fuera de la red privada.
@@ -278,6 +279,10 @@ actualizarse los datos del proveedor.
 | Total | 24.31% | 15.38% | 1.32 | -19.25% | 2,115.27% |
 | S&P 500 (SPY) | 16.70% | 15.52% | 0.82 | -18.92% | 100.00% |
 | Pesos iguales | 29.50% | 15.39% | 1.66 | -18.04% | 658.64% |
+
+En esta muestra, el perfil ideal superó al SPY, pero no a la cartera de pesos iguales.
+Ambos resultados están inflados por sesgo de supervivencia: el universo usa la
+composición actual del S&P 500 y excluye empresas que salieron del índice.
 
 ### Limitaciones metodológicas
 

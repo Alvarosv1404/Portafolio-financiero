@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { BrainCircuit, CalendarRange, Crosshair, Percent } from 'lucide-react'
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 
 export function ForecastPanel() {
   const { data } = useDashboard()

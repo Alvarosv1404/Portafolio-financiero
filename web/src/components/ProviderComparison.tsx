@@ -1,4 +1,4 @@
-import { useDashboard } from '../data/DashboardContext'
+import { useDashboard } from '../data/dashboard-context'
 import { StatusBadge } from './StatusBadge'
 
 export function ProviderComparison() {

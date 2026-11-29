@@ -8,7 +8,8 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react'
-import { DashboardProvider, useDashboard } from './data/DashboardContext'
+import { DashboardProvider } from './data/DashboardContext'
+import { useDashboard } from './data/dashboard-context'
 import { Sidebar } from './components/Sidebar'
 import type { View } from './components/Sidebar'
 import { Topbar } from './components/Topbar'

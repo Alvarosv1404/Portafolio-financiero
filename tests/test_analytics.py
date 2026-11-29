@@ -8,6 +8,7 @@ from quant_engine.analytics import (
     annualized_covariance,
     annualized_mean,
     annualized_return,
+    bootstrap_portfolio_scenarios,
     calmar_ratio,
     conditional_value_at_risk,
     cumulative_index,
@@ -108,6 +109,39 @@ def test_portfolio_risk_metrics_match_hand_calculations() -> None:
 def test_value_at_risk_rejects_invalid_confidence(confidence: float) -> None:
     with pytest.raises(ValueError):
         value_at_risk_historical(pd.Series([0.01, -0.01]), confidence=confidence)
+
+
+def test_bootstrap_scenarios_match_constant_return_path() -> None:
+    """Comprueba percentiles finales y pérdida para retornos constantes."""
+    scenarios = bootstrap_portfolio_scenarios(
+        pd.Series([-0.01] * 5),
+        initial_value=1000,
+        horizon_days=3,
+        simulations=50,
+    )
+    expected_final_value = 1000 * np.exp(-0.03)
+
+    assert scenarios["percentiles"] == {
+        "p05": pytest.approx(expected_final_value, abs=0.01),
+        "p50": pytest.approx(expected_final_value, abs=0.01),
+        "p95": pytest.approx(expected_final_value, abs=0.01),
+    }
+    assert scenarios["probabilityOfLoss"] == 1.0
+    assert len(scenarios["fan"]) == 3
+    assert scenarios["fan"][-1]["range"] == [
+        scenarios["percentiles"]["p05"],
+        scenarios["percentiles"]["p95"],
+    ]
+
+
+def test_bootstrap_scenarios_validate_inputs() -> None:
+    """Rechaza horizontes, simulaciones y valores iniciales inválidos."""
+    with pytest.raises(ValueError, match="initial_value"):
+        bootstrap_portfolio_scenarios(pd.Series([0.01]), initial_value=0)
+    with pytest.raises(ValueError, match="horizon_days"):
+        bootstrap_portfolio_scenarios(pd.Series([0.01]), initial_value=100, horizon_days=0)
+    with pytest.raises(ValueError, match="simulations"):
+        bootstrap_portfolio_scenarios(pd.Series([0.01]), initial_value=100, simulations=0)
 
 
 def test_forecast_returns_monthly_rows() -> None:

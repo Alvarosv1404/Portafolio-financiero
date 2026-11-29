@@ -29,6 +29,7 @@ import { SignalsPanel } from './components/SignalsPanel'
 import { GarchPanel } from './components/GarchPanel'
 import { UploadPanel } from './components/UploadPanel'
 import { BacktestPanel } from './components/BacktestPanel'
+import { ScenarioPanel } from './components/ScenarioPanel'
 import { SectionHeader } from './components/SectionHeader'
 import { StatusBadge } from './components/StatusBadge'
 import './App.css'
@@ -225,6 +226,8 @@ function Overview() {
           trend="flat"
         />
       </div>
+
+      <ScenarioPanel scenarios={data.scenarios} />
 
       <PerformanceChart />
 

@@ -218,6 +218,7 @@ export interface DashboardMetrics {
 export interface DashboardData {
   meta: DashboardMeta
   metrics: DashboardMetrics
+  scenarios: PortfolioScenarios
   performance: PerformancePoint[]
   sectors: SectorRow[]
   assets: Asset[]
@@ -278,4 +279,19 @@ export interface BacktestResult {
   }
   series: BacktestPoint[]
   strategies: BacktestStrategy[]
+}
+
+export interface PortfolioScenarios {
+  initialValue: number
+  horizonDays: number
+  simulations: number
+  probabilityOfLoss: number
+  percentiles: { p05: number; p50: number; p95: number }
+  fan: Array<{
+    day: number
+    p05: number
+    p50: number
+    p95: number
+    range: [number, number]
+  }>
 }

@@ -19,6 +19,7 @@ from .optimization import (
     target_volatility_weights,
 )
 from .signals import combined_signal, asset_signal_from_rows
+from .scenarios import bootstrap_portfolio_scenarios
 from .volatility import garch_volatility, portfolio_volatility_path
 from .portfolio import (
     profile_weights,
@@ -51,6 +52,7 @@ __all__ = [
     "annualized_return",
     "annualized_volatility",
     "walk_forward_backtest",
+    "bootstrap_portfolio_scenarios",
     "calmar_ratio",
     "conditional_value_at_risk",
     "cumulative_index",

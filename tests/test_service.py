@@ -32,6 +32,10 @@ def test_build_dashboard_with_injected_prices(monkeypatch, synthetic_market, tmp
     assert payload["meta"]["universeSize"] == 4
     assert payload["metrics"]["universeSize"] == 4
     assert payload["metrics"]["portfolioValue"] > 0
+    assert payload["scenarios"]["horizonDays"] == 252
+    assert payload["scenarios"]["percentiles"]["p05"] <= payload["scenarios"]["percentiles"]["p50"]
+    assert payload["scenarios"]["percentiles"]["p50"] <= payload["scenarios"]["percentiles"]["p95"]
+    assert 0 <= payload["scenarios"]["probabilityOfLoss"] <= 1
     assert payload["metrics"]["valueAtRisk95Historical"] >= 0
     assert payload["metrics"]["valueAtRisk95Parametric"] >= 0
     assert (

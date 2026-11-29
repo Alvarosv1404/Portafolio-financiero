@@ -19,6 +19,7 @@ from .analytics import (
     annualized_return,
     annualized_volatility,
     walk_forward_backtest,
+    bootstrap_portfolio_scenarios,
     calmar_ratio,
     conditional_value_at_risk,
     cumulative_index,
@@ -548,6 +549,9 @@ def build_dashboard(
     sharpe = sharpe_ratio(ann_return, ann_vol, risk_free)
     drawdown = max_drawdown(portfolio_index)
     ytd = year_to_date_return(portfolio_index)
+    scenarios = bootstrap_portfolio_scenarios(
+        portfolio_returns, initial_value=capital
+    )
 
     asset_annual_returns = pd.Series(
         {
@@ -762,6 +766,7 @@ def build_dashboard(
             "maxWeight": round(float(weights.max()), 4),
         },
         "performance": _monthly_performance(portfolio_index, benchmark_index, risk_free),
+        "scenarios": scenarios,
         "sectors": sectors,
         "assets": assets,
         "providers": _provider_rows(audit["coverage"], download_ms, int(prices.shape[1])),

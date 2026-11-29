@@ -265,10 +265,12 @@ La API no se expone aparte: Vite proxya `/api` hacia `127.0.0.1:8000`. Mantén e
 
 ### Resultado de referencia del backtest
 
-Ejecución con yfinance sobre los 20 activos predeterminados y SPY; periodo evaluado
-del 2022-11-29 al 2026-11-27, ventana de 252 días, rebalanceo mensual y costo de 0.1% por monto
-negociado. Los resultados se calculan netos de esos costos y pueden cambiar al
-actualizarse los datos del proveedor.
+Ejecución con yfinance sobre los 20 activos predeterminados —AAPL, MSFT, NVDA, AVGO,
+JPM, LLY, UNH, AMZN, TSLA, GOOGL, META, XOM, CVX, CAT, GE, KO, PEP, NEE, LIN y PLD—
+más SPY. La lista se define en [`DEFAULT_UNIVERSE`](src/quant_engine/universe.py).
+Periodo evaluado del 2022-11-29 al 2026-11-27, ventana de 252 días, rebalanceo
+mensual y costo predeterminado de 0.1% por monto negociado. Los resultados se
+calculan netos de costos y pueden cambiar al actualizarse los datos del proveedor.
 
 | Estrategia | Retorno anualizado | Volatilidad | Sharpe | Máx. drawdown | Rotación acumulada |
 |---|---:|---:|---:|---:|---:|
@@ -283,6 +285,23 @@ actualizarse los datos del proveedor.
 En esta muestra, el perfil ideal superó al SPY, pero no a la cartera de pesos iguales.
 Ambos resultados están inflados por sesgo de supervivencia: el universo usa la
 composición actual del S&P 500 y excluye empresas que salieron del índice.
+
+#### Sensibilidad a costos de transacción
+
+Comparación sobre los mismos precios y parámetros; solo cambia el costo por monto
+negociado en cada rebalanceo. El valor predeterminado del motor permanece en 0.1%.
+
+| Perfil | Retorno 0.1% | Sharpe 0.1% | Retorno 0.3% | Sharpe 0.3% | Retorno 0.5% | Sharpe 0.5% |
+|---|---:|---:|---:|---:|---:|---:|
+| Bajo riesgo | 13.39% | 0.85 | 12.99% | 0.81 | 12.59% | 0.78 |
+| Moderado | 19.58% | 1.11 | 18.61% | 1.04 | 17.65% | 0.97 |
+| Ideal | 27.44% | 1.40 | 26.26% | 1.32 | 25.09% | 1.25 |
+| Riesgoso | 36.22% | 1.23 | 34.95% | 1.18 | 33.69% | 1.14 |
+| Total | 24.31% | 1.32 | 23.50% | 1.27 | 22.68% | 1.22 |
+
+El universo limitado a estos 20 activos, elegidos con información actual, añade
+sesgo de selección retrospectiva al sesgo de supervivencia: la selección puede
+favorecer empresas que hoy parecen atractivas y omitir las que no fueron elegidas.
 
 ### Limitaciones metodológicas
 

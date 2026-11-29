@@ -249,3 +249,33 @@ export interface DashboardData {
   investment: InvestmentResult[]
   asset_arima: DashboardAssetArima[]
 }
+
+export interface BacktestStrategy {
+  key: string
+  name: string
+  annualizedReturn: number
+  volatility: number
+  sharpe: number
+  maxDrawdown: number
+  turnover: number
+  curve: Array<{ date: string; value: number }>
+  rebalances: Array<{ date: string; weights: Record<string, number> }>
+}
+
+export interface BacktestPoint {
+  date: string
+  [strategy: string]: number | string
+}
+
+export interface BacktestResult {
+  settings: {
+    window: number
+    rebalanceMonths: number
+    transactionCost: number
+    benchmark: string
+    start: string
+    end: string
+  }
+  series: BacktestPoint[]
+  strategies: BacktestStrategy[]
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from ..service import build_dashboard, load_cached_payload
+from ..service import build_backtest, build_dashboard, load_cached_payload
 from ..universe import BENCHMARK, DEFAULT_UNIVERSE
 
 app = FastAPI(
@@ -60,6 +60,42 @@ def dashboard(
         cached = load_cached_payload()
         if cached is not None:
             return cached
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/backtest")
+def backtest(
+    tickers: str | None = Query(None, description="Lista de activos separada por comas."),
+    start: str | None = Query(None, description="Fecha inicial ISO (YYYY-MM-DD)."),
+    end: str | None = Query(None, description="Fecha final ISO (YYYY-MM-DD)."),
+    window: int = Query(252, ge=20, le=2520, description="Ventana histórica en días."),
+    rebalance_months: int = Query(
+        1, ge=1, le=12, description="Intervalo de rebalanceo en meses."
+    ),
+    transaction_cost: float = Query(
+        0.001, ge=0, le=0.05, description="Costo proporcional por monto negociado."
+    ),
+    max_weight: float = Query(0.18, gt=0, le=1, description="Peso máximo por activo."),
+    risk_free: float = Query(0.04, ge=0, le=1, description="Tasa libre de riesgo anual."),
+) -> dict:
+    """Expone resultados históricos out-of-sample de los perfiles y benchmarks."""
+    selected = None
+    if tickers:
+        selected = [item.strip().upper() for item in tickers.split(",") if item.strip()]
+    try:
+        return build_backtest(
+            tickers=selected,
+            start=start,
+            end=end,
+            window=window,
+            rebalance_months=rebalance_months,
+            transaction_cost=transaction_cost,
+            max_weight=max_weight,
+            risk_free=risk_free,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 

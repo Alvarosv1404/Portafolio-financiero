@@ -24,6 +24,7 @@ export type View =
   | 'signals'
   | 'garch'
   | 'top10'
+  | 'backtest'
 
 interface NavItem {
   id: View
@@ -43,6 +44,7 @@ const navItems: NavItem[] = [
   { id: 'investment', label: 'Inversión', hint: 'Acciones y proyección', icon: Wallet },
   { id: 'signals', label: 'Señales', hint: 'μ/σ y momentum', icon: Radio },
   { id: 'garch', label: 'GARCH', hint: 'Volatilidad cartera/activo', icon: Gauge },
+  { id: 'backtest', label: 'Backtest', hint: 'Walk-forward y benchmarks', icon: TrendingUp },
 ]
 
 interface SidebarProps {

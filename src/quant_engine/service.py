@@ -18,6 +18,7 @@ from .analytics import (
     annualized_mean,
     annualized_return,
     annualized_volatility,
+    walk_forward_backtest,
     calmar_ratio,
     conditional_value_at_risk,
     cumulative_index,
@@ -839,6 +840,38 @@ def build_dashboard(
     return payload
 
 
+def build_backtest(
+    tickers: list[str] | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    window: int = 252,
+    rebalance_months: int = 1,
+    transaction_cost: float = 0.001,
+    max_weight: float = 0.18,
+    risk_free: float = 0.04,
+) -> dict[str, Any]:
+    """Descarga precios y genera el backtest walk-forward de los perfiles."""
+    source = DEFAULT_UNIVERSE if tickers is None else tickers
+    requested = list(dict.fromkeys(ticker.strip().upper() for ticker in source if ticker.strip()))
+    requested = [ticker for ticker in requested if ticker != BENCHMARK]
+    if len(requested) < 2:
+        raise ValueError("El backtest necesita al menos dos activos además del benchmark.")
+    start_date = start or (date.today() - pd.Timedelta(days=365 * 5)).isoformat()
+    end_date = end or date.today().isoformat()
+    raw_prices = fetch_prices([*requested, BENCHMARK], start_date, end_date)
+    if BENCHMARK not in raw_prices.columns:
+        raise RuntimeError(f"No se pudo descargar el benchmark {BENCHMARK}.")
+    return walk_forward_backtest(
+        raw_prices,
+        window=window,
+        rebalance_months=rebalance_months,
+        transaction_cost=transaction_cost,
+        max_weight=max_weight,
+        risk_free=risk_free,
+        benchmark=BENCHMARK,
+    )
+
+
 def load_cached_payload() -> dict[str, Any] | None:
     """Devuelve el último payload guardado en disco, si existe."""
     path = _cache_file()
@@ -858,4 +891,4 @@ def load_cached_payload() -> dict[str, Any] | None:
     return payload
 
 
-__all__ = ["build_dashboard", "fetch_prices", "load_cached_payload"]
+__all__ = ["build_backtest", "build_dashboard", "fetch_prices", "load_cached_payload"]

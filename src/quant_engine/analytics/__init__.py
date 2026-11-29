@@ -1,5 +1,6 @@
 """Paquete de analítica cuantitativa."""
 
+from .backtest import walk_forward_backtest
 from .forecast import forecast_asset_arima, forecast_portfolio
 from .diagnostics import (
     adf_test,
@@ -49,6 +50,7 @@ __all__ = [
     "annualized_mean",
     "annualized_return",
     "annualized_volatility",
+    "walk_forward_backtest",
     "calmar_ratio",
     "conditional_value_at_risk",
     "cumulative_index",

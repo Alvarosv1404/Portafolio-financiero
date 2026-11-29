@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Activity,
   Gauge,
@@ -28,6 +28,7 @@ import { InvestmentPanel } from './components/InvestmentPanel'
 import { SignalsPanel } from './components/SignalsPanel'
 import { GarchPanel } from './components/GarchPanel'
 import { UploadPanel } from './components/UploadPanel'
+import { BacktestPanel } from './components/BacktestPanel'
 import { SectionHeader } from './components/SectionHeader'
 import { StatusBadge } from './components/StatusBadge'
 import './App.css'
@@ -72,6 +73,10 @@ const viewMeta: Record<View, { title: string; subtitle: string }> = {
   garch: {
     title: 'Volatilidad GARCH',
     subtitle: 'Volatilidad condicional de la cartera y de cada activo del Top 10.',
+  },
+  backtest: {
+    title: 'Backtest walk-forward',
+    subtitle: 'Comparación histórica fuera de muestra, con rebalanceo y costos.',
   },
 }
 
@@ -373,6 +378,52 @@ function GarchView() {
   )
 }
 
+function BacktestView() {
+  const { backtest, backtestStatus, backtestError, loadBacktest } = useDashboard()
+  useEffect(() => {
+    void loadBacktest()
+  }, [loadBacktest])
+
+  return (
+    <div className="stack">
+      <SectionHeader
+        eyebrow="Fuera de muestra"
+        title="Backtest walk-forward"
+        description="Cada rebalanceo estima pesos solo con los 252 días previos. Compara los cinco perfiles contra SPY y una cartera de pesos iguales, incluyendo costos de transacción."
+        action={
+          <StatusBadge
+            tone={backtestStatus === 'ready' ? 'success' : backtestStatus === 'error' ? 'danger' : 'info'}
+          >
+            {backtestStatus === 'ready'
+              ? 'Calculado'
+              : backtestStatus === 'error'
+                ? 'Error'
+                : 'Calculando'}
+          </StatusBadge>
+        }
+      />
+      {backtestStatus === 'loading' && (
+        <section className="panel">
+          <p className="empty-state">Calculando el backtest con precios históricos…</p>
+        </section>
+      )}
+      {backtestStatus === 'error' && (
+        <section className="panel">
+          <p className="empty-state">{backtestError}</p>
+          <button
+            type="button"
+            className="backtest-retry"
+            onClick={() => void loadBacktest(true)}
+          >
+            Reintentar
+          </button>
+        </section>
+      )}
+      {backtest && backtestStatus === 'ready' && <BacktestPanel result={backtest} />}
+    </div>
+  )
+}
+
 const viewIds: View[] = [
   'overview',
   'data',
@@ -384,6 +435,7 @@ const viewIds: View[] = [
   'investment',
   'signals',
   'garch',
+  'backtest',
 ]
 
 function readViewFromHash(): View {
@@ -434,6 +486,7 @@ function Shell() {
           {view === 'investment' && <InvestmentView />}
           {view === 'signals' && <SignalsView />}
           {view === 'garch' && <GarchView />}
+          {view === 'backtest' && <BacktestView />}
         </div>
         <footer className="app-footer">
           <span>Quant Engine · {isLive ? 'Datos reales vía yfinance' : 'Demo visual'}</span>
